@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-01",
+  "count": 4,
+  "scripts": [
+    {
+      "id": 2860,
+      "filename": "花生日记1.5支持无门槛提现.py",
+      "upload_time": "2026-12-01 04:24:29",
+      "api_hash": "0e5ef3ba58edaa571f27ec3d5d214446bf828b214cb8489c130f647921cc0043",
+      "download_sha256": "0e5ef3ba58edaa571f27ec3d5d214446bf828b214cb8489c130f647921cc0043",
+      "verify": "full_match",
+      "bytes": 49078
+    },
+    {
+      "id": 2862,
+      "filename": "AI世界.py",
+      "upload_time": "2026-12-01 16:20:24",
+      "api_hash": "eeffc484f8d349e43c7d42bd795f75b8fea049e3bf565d547646c7b922f107e3",
+      "download_sha256": "eecc7334a0df86239249dd37486cc86702b32e102e9060fdc5454519c44b713d",
+      "verify": "strip_match_head11_tail12",
+      "bytes": 22885
+    },
+    {
+      "id": 2864,
+      "filename": "网易云.js",
+      "upload_time": "2026-12-01 22:45:22",
+      "api_hash": "16c0a125d5260532c12b04823b1e44c7b0f15d4ddf5dc4c6a8dc128a00fb33b4",
+      "download_sha256": "c9f27b21a61011505272c54e7f214e06d265c1bd2889494da66cd2413518bb79",
+      "verify": "mismatch",
+      "bytes": 68474
+    },
+    {
+      "id": 2865,
+      "filename": "guming_lottery.py",
+      "upload_time": "2026-12-01 23:20:41",
+      "api_hash": "eb1d7870dda0fa76bfba0e21539ad9a3909fb8b75ccb7d956cd1269aa420d04b",
+      "download_sha256": "6b1ebfcbd0d8856b96d51321a288ed022bc4e70cdfb934793b4890ad080bc2c1",
+      "verify": "mismatch",
+      "bytes": 67815
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-02",
+  "count": 1,
+  "scripts": [
+    {
+      "id": 2866,
+      "filename": "百度推荐官修复版12.3实测可用.py",
+      "upload_time": "2026-12-02 21:19:05",
+      "api_hash": "a530cbda6e0f06f07e249590d34495a5f7b06c496a4aa894f7e37ef01d8c98df",
+      "download_sha256": "a530cbda6e0f06f07e249590d34495a5f7b06c496a4aa894f7e37ef01d8c98df",
+      "verify": "full_match",
+      "bytes": 63471
+    }
+  ]
+}

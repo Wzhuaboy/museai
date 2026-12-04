@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-28",
+  "count": 1,
+  "scripts": [
+    {
+      "id": 2857,
+      "filename": "金币小店.py",
+      "upload_time": "2026-11-28 20:43:48",
+      "api_hash": "3512d43584e5e7fb83e114ed9f3afa9db9f49d43d3afe1cf685d1a9d79a45f16",
+      "download_sha256": "ab24862310c5476ef590dc83b8fff7f3e7921c2e5c8eadbf551d857dbe59a2fb",
+      "verify": "mismatch",
+      "bytes": 16850
+    }
+  ]
+}
