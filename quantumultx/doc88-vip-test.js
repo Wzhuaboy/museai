@@ -9,6 +9,7 @@ try {
     obj.member_info.is_vip = 1;
     obj.member_info.vip_expire = '1893456000';
     console.log('[doc88] is_vip -> 1');
+    $notify('道客重写已触发', 'is_vip 已改成 1', '脚本跑起来了, 去看 App 里会员状态变没变');
     $done({ body: JSON.stringify(obj) });
   } else {
     $done({});
