@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-06",
+  "count": 2,
+  "scripts": [
+    {
+      "id": 2869,
+      "filename": "AI世界.py",
+      "upload_time": "2026-12-06 08:54:17",
+      "api_hash": "eecc7334a0df86239249dd37486cc86702b32e102e9060fdc5454519c44b713d",
+      "download_sha256": "eecc7334a0df86239249dd37486cc86702b32e102e9060fdc5454519c44b713d",
+      "verify": "full_match",
+      "bytes": 22885
+    },
+    {
+      "id": 2871,
+      "filename": "生肖传说.js",
+      "upload_time": "2026-12-06 20:33:39",
+      "api_hash": "b3fec465759e1bb2674550749973b72d0dcb80af5a3494314dca4123152d5f58",
+      "download_sha256": "e23dc316a68f7ffacb5a866bb46af90720e24a522de8dd2ae2abd369ebf82ac5",
+      "verify": "strip_match_head11_tail12",
+      "bytes": 40495
+    }
+  ]
+}
