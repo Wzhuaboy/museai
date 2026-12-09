@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-20",
+  "count": 1,
+  "scripts": [
+    {
+      "id": 2832,
+      "filename": "qingke.js",
+      "upload_time": "2026-11-20 09:40:59",
+      "api_hash": "ea027464dcd80065ded90fc169bb5f33837c270bf084d1cc5613b2cfab7bf471",
+      "download_sha256": "ea027464dcd80065ded90fc169bb5f33837c270bf084d1cc5613b2cfab7bf471",
+      "verify": "strip_match_head11_tail12",
+      "bytes": 23590,
+      "note": "345yun 水印头尾已去除（否则 shebang 不在首行、Node 报 SyntaxError）；内容哈希与站方 api_hash 一致"
+    }
+  ]
+}
