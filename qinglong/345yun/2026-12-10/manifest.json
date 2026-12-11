@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-10",
+  "count": 2,
+  "scripts": [
+    {
+      "id": 2877,
+      "filename": "caoyuanyun.py",
+      "upload_time": "2026-12-10 17:56:12",
+      "api_hash": "cf5d572a1082e9d244fbd8f10bdae5fd07f6103d6efc78485a25077ec307b8ac",
+      "download_sha256": "10a347497b2fa553bd750ecbd5c55a82914037f7ccf373d78d1d4a23a5d762b4",
+      "verify": "strip_match_head11_tail12",
+      "bytes": 50744
+    },
+    {
+      "id": 2878,
+      "filename": "聚点.py",
+      "upload_time": "2026-12-10 18:53:07",
+      "api_hash": "02bf46f027a1b7177f2990c8e591f979aadfea133791d7c8aa30186d1c31050f",
+      "download_sha256": "5d05ebb190a756bd226a3cc5f32d88cd1ee86ed9c64243b7c4ab6f00547d66f4",
+      "verify": "strip_match_head11_tail12",
+      "bytes": 19609
+    }
+  ]
+}
