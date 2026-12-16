@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-14",
+  "count": 2,
+  "scripts": [
+    {
+      "id": 2885,
+      "filename": "全民乐赚自动签到转盘提现.py",
+      "upload_time": "2026-12-14 16:45:23",
+      "api_hash": "c26c9d22550164c895f972805e58ec485a74ee590342f3f3c4adb0593ed35f07",
+      "download_sha256": "7383d392d66af7da61c8a49ae7f70e62a0da4fc259d5426f8205d29f3ddd4459",
+      "verify": "strip_match_head11_tail12",
+      "bytes": 31100
+    },
+    {
+      "id": 2886,
+      "filename": "快音全自动.py",
+      "upload_time": "2026-12-14 17:19:13",
+      "api_hash": "cad581927b110c8449fb62d0be9dae2e59cf1830c63273ff1e4c96edd5c1c7e4",
+      "download_sha256": "f91030340bd483927c9f03cab8e90b656303549e62d69a4f1298a281d3e9dedb",
+      "verify": "strip_match_head11_tail12",
+      "bytes": 77853
+    }
+  ]
+}
