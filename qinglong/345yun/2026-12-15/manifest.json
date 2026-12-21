@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-15",
+  "count": 1,
+  "scripts": [
+    {
+      "id": 2887,
+      "filename": "AI云控.py",
+      "upload_time": "2026-12-15 18:05:15",
+      "api_hash": "74e7f2b83e041b0b9d5a64d4129c599b61cfdafaf321c4477f7db511096829b4",
+      "download_sha256": "7330342663c9d057a94408d13d95913d1752386c5c2e04343cb2cb8e5a42b600",
+      "verify": "strip_match_head11_tail12",
+      "bytes": 11900
+    }
+  ]
+}

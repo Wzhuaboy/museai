@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-16",
+  "count": 1,
+  "scripts": [
+    {
+      "id": 2888,
+      "filename": "AI世界青龙.js",
+      "upload_time": "2026-12-16 17:55:15",
+      "api_hash": "6f7de9afd1415604ecd0fc04c70091c2279d8021af1700e719ae289ddc321977",
+      "download_sha256": "3f41c4e87c3237c48de98a5ec238b1057afc30a9f33bfea1804d7d714e037017",
+      "verify": "mismatch",
+      "bytes": 35773
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-17",
+  "count": 3,
+  "scripts": [
+    {
+      "id": 2889,
+      "filename": "金币小店（修复版）.py",
+      "upload_time": "2026-12-17 08:08:14",
+      "api_hash": "db0412f5ce94788cba921f9cde8d6c4fb3400963358384262e06550f1d53a5f4",
+      "download_sha256": "db0412f5ce94788cba921f9cde8d6c4fb3400963358384262e06550f1d53a5f4",
+      "verify": "full_match",
+      "bytes": 19106
+    },
+    {
+      "id": 2890,
+      "filename": "UCDownload_temp.py快音全自动.py",
+      "upload_time": "2026-12-17 08:11:39",
+      "api_hash": "f91030340bd483927c9f03cab8e90b656303549e62d69a4f1298a281d3e9dedb",
+      "download_sha256": "f91030340bd483927c9f03cab8e90b656303549e62d69a4f1298a281d3e9dedb",
+      "verify": "full_match",
+      "bytes": 77853
+    },
+    {
+      "id": 2891,
+      "filename": "ks拟人版+翻倍+转化+精彩直播.js",
+      "upload_time": "2026-12-17 22:59:29",
+      "api_hash": "a7c8252ef31a490e132bb4f0ff43322e1631b7cb2eec19955a1429352190dc29",
+      "download_sha256": "a225009f8928a6dc67c97a1032057fdf952f4d50a01ae34859353bc8dee2b270",
+      "verify": "mismatch",
+      "bytes": 74432
+    }
+  ]
+}

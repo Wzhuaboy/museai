@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-20",
+  "count": 1,
+  "scripts": [
+    {
+      "id": 2894,
+      "filename": "养鱼大亨-1.py",
+      "upload_time": "2026-12-20 16:51:42",
+      "api_hash": "f99e56cf630d0763faeff70296da25068c748ac4c8bcc49cbfcabdd6eba4b1b5",
+      "download_sha256": "f99e56cf630d0763faeff70296da25068c748ac4c8bcc49cbfcabdd6eba4b1b5",
+      "verify": "full_match",
+      "bytes": 13817
+    }
+  ]
+}
