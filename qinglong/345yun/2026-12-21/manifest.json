@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-21",
+  "count": 3,
+  "scripts": [
+    {
+      "id": 2896,
+      "filename": "米好多好物.js",
+      "upload_time": "2026-12-21 13:40:08",
+      "api_hash": "6f76329a8083017b349e78c5a84a6d3edc0761fa883b7b65501af62098d9c747",
+      "download_sha256": "8d6c9cb9797a64472b5a944576950a45246063ed7bd3452bc950e2adc44a6adb",
+      "verify": "strip_match_head11_tail12",
+      "bytes": 58308
+    },
+    {
+      "id": 2897,
+      "filename": "shuzhiai.js",
+      "upload_time": "2026-12-21 17:59:46",
+      "api_hash": "adca5156f21a2ab8057d04ea40356ded044c63ca414d6baae71202079451f67f",
+      "download_sha256": "1df058a1c8ef9941b1db9959b3369d05ee2c4deb641d213bf30c0724aeac71e5",
+      "verify": "strip_match_head11_tail12",
+      "bytes": 18830
+    },
+    {
+      "id": 2898,
+      "filename": "hg_watch_dumb.py",
+      "upload_time": "2026-12-21 19:55:09",
+      "api_hash": "987e2f0ce3b68c1a14ff710f23609a0e2031191bad62892ec51303b85f3d03d5",
+      "download_sha256": "80574cf8c48d35a18abe7f742e05e0ec237888f70a0ece6ae83bd0118efe0f56",
+      "verify": "strip_match_head11_tail12",
+      "bytes": 26692
+    }
+  ]
+}
