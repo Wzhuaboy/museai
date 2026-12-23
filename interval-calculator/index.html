@@ -5,51 +5,80 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>间隔 / 连续 计算器</title>
 <style>
-body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;padding:20px;background:#f5f6f8;color:#222}
-.card{max-width:600px;margin:0 auto;background:#fff;border-radius:14px;padding:22px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
-h1{font-size:20px;margin:0 0 6px}p{color:#666;font-size:14px;line-height:1.6}
+:root{--bg:#f5f6f8;--card:#fff;--tx:#222;--mut:#666;--bd:#ccc;--acc:#1677ff;--hit:#fff3cd}
+@media(prefers-color-scheme:dark){:root{--bg:#111;--card:#1c1c1e;--tx:#eee;--mut:#aaa;--bd:#444;--hit:#5a4a12}}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;padding:18px;background:var(--bg);color:var(--tx)}
+.card{max-width:620px;margin:0 auto;background:var(--card);border-radius:14px;padding:22px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+h1{font-size:20px;margin:0 0 6px}p{color:var(--mut);font-size:14px;line-height:1.6;margin:6px 0}
 label{display:block;margin:14px 0 6px;font-size:14px}
-input{width:100%;box-sizing:border-box;padding:11px;font-size:16px;border:1px solid #ccc;border-radius:9px}
-.seg{display:flex;gap:8px}.seg button{flex:1;padding:11px;font-size:16px;border:1px solid #ccc;border-radius:9px;background:#fff;cursor:pointer}
-.seg button.on{background:#1677ff;color:#fff;border-color:#1677ff}
+input{width:100%;box-sizing:border-box;padding:11px;font-size:16px;border:1px solid var(--bd);border-radius:9px;background:var(--card);color:var(--tx)}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.seg{display:flex;gap:8px}.seg button{flex:1;padding:11px;font-size:16px;border:1px solid var(--bd);border-radius:9px;background:var(--card);color:var(--acc);cursor:pointer}
+.seg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 #out{margin-top:18px;line-height:1.8;font-size:16px;word-break:break-all}
-.big{font-size:22px;font-weight:700}.hit{background:#fff3cd;padding:1px 5px;border-radius:5px;font-weight:700}
-.copy{margin-top:12px;padding:10px 16px;border:0;border-radius:9px;background:#1677ff;color:#fff;font-size:15px;cursor:pointer}
+.big{font-size:24px;font-weight:700}.hit{background:var(--hit);padding:1px 5px;border-radius:5px;font-weight:700}
+.warn{color:#d97706;font-size:14px}
+.bar{position:relative;height:14px;background:#e5e7eb;border-radius:7px;margin:10px 0;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;background:var(--acc)}
+.bar b{position:absolute;top:0;bottom:0;width:3px;background:#e11d48}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+td,th{border:1px solid var(--bd);padding:7px;text-align:center}tr.cur td{background:var(--hit);font-weight:700}
+.copy{margin-top:12px;padding:10px 16px;border:0;border-radius:9px;background:var(--acc);color:#fff;font-size:15px;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="card">
 <h1>间隔 / 连续 计算器</h1>
-<p>规则：每组连续保存「连续+1」个，跳过「间隔」个，一轮一轮重复。间隔在 100–300 之间尽量大，且必须保存到的序号要落在保存区间里。</p>
-<label>总次数</label><input id="n" type="number" value="2000" min="1">
-<label>必须保存到的序号</label><input id="t" type="number" value="1000" min="1">
+<p>每组连续保存「连续+1」个，跳过「间隔」个，一轮一轮重复。间隔在设定范围内尽量大，且必须保存到的序号要落在保存区间里。</p>
+<div class="row">
+<div><label>总次数</label><input id="n" type="number" value="2000" min="1" inputmode="numeric"></div>
+<div><label>必须保存到的序号</label><input id="t" type="number" value="1000" min="1" inputmode="numeric"></div>
+</div>
+<div class="row">
+<div><label>间隔下限</label><input id="lo" type="number" value="100" min="0" inputmode="numeric"></div>
+<div><label>间隔上限</label><input id="hi" type="number" value="300" min="0" inputmode="numeric"></div>
+</div>
 <label>连续（1–5）</label>
 <div class="seg" id="seg"></div>
 <div id="out"></div>
 </div>
 <script>
 let cont=1;
-const seg=document.getElementById('seg');
+const seg=document.getElementById('seg'),$=id=>document.getElementById(id);
 for(let i=1;i<=5;i++){const b=document.createElement('button');b.textContent=i;if(i===1)b.className='on';
  b.onclick=()=>{cont=i;[...seg.children].forEach((x,j)=>x.className=j+1===i?'on':'');calc();};seg.appendChild(b);}
 function ranges(n,b,g){let r=[],pos=1;while(pos<=n){let e=Math.min(n,pos+b-1);r.push([pos,e]);pos+=b+g;}return r;}
+function solve(n,t,c,lo,hi){const b=c+1;
+ for(let g=hi;g>=lo;g--){const r=ranges(n,b,g);
+  if(r.some(([a,e])=>a<=t&&t<=e)){
+   if(r.length===1){const r0=ranges(n,b,lo);
+     if(r0.some(([a,e])=>a<=t&&t<=e))return{g:lo,r:r0,b,saved:r0.reduce((s,[a,e])=>s+e-a+1,0)};}
+   return{g,r,b,saved:r.reduce((s,[a,e])=>s+e-a+1,0)};}}
+ return null;}
 function calc(){
- const n=+document.getElementById('n').value,t=+document.getElementById('t').value,out=document.getElementById('out');
+ const n=+$('n').value,t=+$('t').value,lo=+$('lo').value,hi=+$('hi').value,out=$('out');
  if(!(n>0&&t>0&&t<=n)){out.textContent='总次数和序号要填正数，序号不能超过总次数。';return;}
- const b=cont+1;let best=null;
- for(let g=300;g>=100;g--){const r=ranges(n,b,g);
-   if(r.some(([a,e])=>a<=t&&t<=e)){best={g,r};break;}}
- if(!best){out.textContent='间隔 100–300 内没有能保存到第 '+t+' 个的组合，换个连续试试。';return;}
- const saved=best.r.reduce((s,[a,e])=>s+e-a+1,0);
- const list=best.r.map(([a,e])=>{const s=a===e?''+a:a+'-'+e;
-   return a<=t&&t<=e?'<span class="hit">'+s+'</span>':s;}).join('，');
- out.innerHTML='<span class="big">间隔 = '+best.g+'　连续 = '+cont+'</span><br>'
-  +'每组连续保存 '+b+' 个，跳过 '+best.g+' 个，重复 '+best.r.length+' 组，共保存 '+saved+' 个，第 '+t+' 个在保存区间里。<br>'
-  +'保存区间：'+list+'<br><button class="copy" id="cp">复制结果</button>';
- document.getElementById('cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText('间隔 '+best.g+'，连续 '+cont);
-   document.getElementById('cp').textContent='已复制：间隔 '+best.g+'，连续 '+cont;};
+ if(!(lo>=0&&hi>=lo)){out.textContent='间隔范围不对：上限不能小于下限。';return;}
+ const s=solve(n,t,cont,lo,hi);
+ if(!s){out.textContent='间隔 '+lo+'–'+hi+' 内没有能保存到第 '+t+' 个的组合，换个连续或放宽间隔范围试试。';return;}
+ const one=s.r.length===1;
+ const list=s.r.map(([a,e])=>{const x=a===e?''+a:a+'-'+e;
+   return a<=t&&t<=e?'<span class="hit">'+x+'</span>':x;}).join('，');
+ const bar='<div class="bar">'+s.r.map(([a,e])=>'<i style="left:'+(a-1)/n*100+'%;width:'+Math.max((e-a+1)/n*100,.6)+'%"></i>').join('')
+   +'<b style="left:'+(t-1)/n*100+'%"></b></div>';
+ let rows='';
+ for(let c=1;c<=5;c++){const x=solve(n,t,c,lo,hi);
+   rows+='<tr class="'+(c===cont?'cur':'')+'"><td>'+c+'</td><td>'+(x?x.g:'无解')+'</td><td>'+(x?x.r.length:'-')+'</td><td>'+(x?x.saved:'-')+'</td></tr>';}
+ out.innerHTML='<span class="big">间隔 = '+s.g+'　连续 = '+cont+'</span><br>'
+  +(one?'<span class="warn">只有 1 组，间隔不起作用，填下限 '+lo+' 就行；想多轮保存，把间隔上限调小或总次数调大。</span><br>':'')
+  +'每组连续保存 '+s.b+' 个，跳过 '+s.g+' 个，重复 '+s.r.length+' 组，共保存 '+s.saved+' 个，第 '+t+' 个在保存区间里（红线处）。'
+  +bar+'保存区间：'+list
+  +'<table><tr><th>连续</th><th>间隔</th><th>组数</th><th>共保存</th></tr>'+rows+'</table>'
+  +'<button class="copy" id="cp">复制结果</button>';
+ $('cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText('间隔 '+s.g+'，连续 '+cont);
+   $('cp').textContent='已复制：间隔 '+s.g+'，连续 '+cont;};
 }
-document.getElementById('n').oninput=calc;document.getElementById('t').oninput=calc;calc();
+['n','t','lo','hi'].forEach(id=>$(id).oninput=calc);calc();
 </script>
 </body>
 </html>
