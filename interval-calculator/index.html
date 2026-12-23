@@ -332,7 +332,7 @@
   <body>
     <main>
       <h1>间隔连续计算器</h1>
-      <p class="lede">输入总次数和必须保存到的序号，反推间隔和连续该设多少：间隔在范围内尽量大，连续尽量小。</p>
+      <p class="lede">输入总次数和必须保存到的序号，反推间隔和连续该设多少：连续尽可能小（不超过 5），在这个连续下间隔尽量大，间隔不固定死。</p>
 
       <div class="inputs">
         <div class="field">
@@ -345,16 +345,6 @@
           <input id="target" type="number" inputmode="numeric" min="1" step="1" value="1000" />
           <span class="hint">第几个一定要保存到</span>
         </div>
-        <div class="field">
-          <label for="interval-min">间隔下限</label>
-          <input id="interval-min" type="number" inputmode="numeric" min="0" step="1" value="100" />
-          <span class="hint">间隔至少多少</span>
-        </div>
-        <div class="field">
-          <label for="interval-max">间隔上限</label>
-          <input id="interval-max" type="number" inputmode="numeric" min="0" step="1" value="300" />
-          <span class="hint">间隔最多多少，尽量取大</span>
-        </div>
       </div>
 
       <div class="error" id="error" role="alert"></div>
@@ -363,13 +353,13 @@
         <div class="answer">
           <div class="cell">
             <div class="name">间隔</div>
-            <div class="value" id="out-interval">300</div>
-            <div class="unit" id="out-interval-unit">每组之间跳过 300 个</div>
+            <div class="value" id="out-interval">997</div>
+            <div class="unit" id="out-interval-unit">每组之间跳过 997 个</div>
           </div>
           <div class="cell">
             <div class="name">连续</div>
-            <div class="value" id="out-continuous">24</div>
-            <div class="unit" id="out-continuous-unit">每组连续保存 25 个</div>
+            <div class="value" id="out-continuous">1</div>
+            <div class="unit" id="out-continuous-unit">每组连续保存 2 个</div>
           </div>
         </div>
 
@@ -399,7 +389,7 @@
       <p class="rule">
         规则：每组连续保存的个数 = <b>连续 + 1</b>，跳过的个数 = <b>间隔</b>，从第 1 个开始循环。
         比如间隔 3、连续 2，就是保存 1-2-3，跳过 4-5-6，再保存 7-8-9。
-        计算时先把间隔取到范围内的最大值，再找最小的连续，让目标序号正好落在某个保存区间里。
+        计算时先让连续尽可能小（1 到 5 之间，优先最小），再在这个连续下把间隔取到最大，让目标序号正好落在某个保存区间里。目标就在第一组时，间隔取到把其余的都跳过为止，再大保存结果也不变。
       </p>
     </main>
 
@@ -407,8 +397,6 @@
       (function () {
         var totalEl = document.getElementById("total");
         var targetEl = document.getElementById("target");
-        var minEl = document.getElementById("interval-min");
-        var maxEl = document.getElementById("interval-max");
         var errorEl = document.getElementById("error");
         var resultEl = document.getElementById("result");
         var copyNote = document.getElementById("copy-note");
@@ -420,38 +408,25 @@
 
         // 规则：每组保存 G = 连续+1 个，跳过 I = 间隔 个，从第 1 个循环。
         // 目标序号 T 必须落在保存区间里：(T-1) mod (G+I) < G。
-        // 间隔在 [下限,上限] 内尽量大：G 取到 T 时第一组 1..T 必含 T，
-        // 所以任何间隔都有解，间隔直接取上限；
-        // 然后在该间隔下找最小的 G（即连续最小、每组保存最少）。
-        function hitsTarget(T, G, I) {
-          return (T - 1) % (G + I) < G;
-        }
-
-        function solveGroup(T, I) {
-          var a = T - 1;
-          if (a === 0 || I === 0) return 1;
-          var G = null;
-          // 目标落在第 k 组（k 从 0 数）时，G 须满足
-          // ceil((T-kI)/(k+1)) <= G <= floor((a-kI)/k)。
-          // k 的个数不多时逐个枚举，取可行的最小 G。
-          var kMax = Math.floor(a / (I + 1));
-          if (kMax <= 2000000) {
-            G = T; // k=0：第一组 1..T 必含目标
-            for (var k = 1; k <= kMax; k++) {
-              var lo = Math.ceil((T - k * I) / (k + 1));
-              if (lo < 1) lo = 1;
-              var hi = Math.floor((a - k * I) / k);
-              if (lo <= hi && lo < G) G = lo;
+        // 求解顺序：连续 C 在 1..5 里尽可能小（优先最小）；
+        // 在该连续下间隔 I 尽量大（I 至少为 1）。
+        // 目标落在第 k 组（k 从 0 数）时周期 P = G+I 须满足 kP <= T-1 < kP+G。
+        // k=1 时 P 最大可取 T-1，即 I = T-1-G，这就是间隔的最大值；
+        // 目标就在第一组（T <= G）时任何间隔都命中，间隔取到把其余
+        // 全部跳过为止（N-G），再大保存结果也不变。
+        function solve(N, T) {
+          for (var C = 1; C <= 5; C++) {
+            var G = C + 1;
+            if (T <= G) {
+              return { continuous: C, group: G, interval: Math.max(1, N - G) };
             }
-          } else {
-            // 间隔相对目标很小时，最小 G 很小，从 1 往上试即可
-            G = 1;
-            while (!hitsTarget(T, G, I)) G++;
+            var I = T - 1 - G;
+            if (I >= 1) {
+              return { continuous: C, group: G, interval: I };
+            }
+            // I < 1 说明这个连续下目标必被跳过，换大一点的连续再试
           }
-          // 防浮点误差：把 G 修正到真正命中的最小值
-          while (!hitsTarget(T, G, I)) G++;
-          while (G > 1 && hitsTarget(T, G - 1, I)) G--;
-          return G;
+          return null;
         }
 
         // 按 G、I 实际跑一遍的汇总（用周期算，不逐个枚举）
@@ -589,8 +564,6 @@
           copyNote.textContent = "";
           var N = Number(totalEl.value);
           var T = Number(targetEl.value);
-          var lo = Number(minEl.value);
-          var hi = Number(maxEl.value);
           if (!isValidInt(N, 1)) {
             showError("总次数要填一个大于 0 的整数。");
             return;
@@ -603,46 +576,47 @@
             showError("第 " + fmt(T) + " 个超过了总次数 " + fmt(N) + "，没法保存到。把序号改小一点，或把总次数改大一点。");
             return;
           }
-          if (!isValidInt(lo, 0)) {
-            showError("间隔下限要填一个不小于 0 的整数。");
-            return;
-          }
-          if (!isValidInt(hi, 0)) {
-            showError("间隔上限要填一个不小于 0 的整数。");
-            return;
-          }
-          if (hi < lo) {
-            showError("间隔上限不能比下限小：现在下限 " + fmt(lo) + "、上限 " + fmt(hi) + "，这个范围内没有可取的间隔。");
-            return;
-          }
           errorEl.classList.remove("show");
           resultEl.hidden = false;
 
-          var I = hi;
-          var G = solveGroup(T, I);
-          var C = G - 1;
+          var sol = solve(N, T);
+          if (!sol) {
+            showError("连续不超过 5 时，没法让第 " + fmt(T) + " 个被保存到。换一个序号试试。");
+            return;
+          }
+          var I = sol.interval;
+          var G = sol.group;
+          var C = sol.continuous;
           var sim = simulate(N, G, I);
           current = { interval: I, continuous: C };
 
           document.getElementById("out-interval").textContent = fmt(I);
           document.getElementById("out-continuous").textContent = fmt(C);
           document.getElementById("out-interval-unit").textContent =
-            I === 0 ? "不用跳过，全部保存" : "每组之间跳过 " + fmt(I) + " 个";
+            "每组之间跳过 " + fmt(I) + " 个";
           document.getElementById("out-continuous-unit").textContent =
             "每组连续保存 " + fmt(G) + " 个";
 
-          var targetIdx = I === 0 ? 0 : Math.floor((T - 1) / (G + I));
+          var targetIdx = Math.floor((T - 1) / (G + I));
           var tr = groupRange(N, G, I, targetIdx);
           var where;
           if (tr.end === tr.start) where = "这一组只有它一个";
           else if (T === tr.end) where = "是这一组的最后一个";
           else if (T === tr.start) where = "是这一组的第一个";
           else where = "是这一组的第 " + fmt(T - tr.start + 1) + " 个";
-          var intervalNote = lo === hi
-            ? "间隔固定为 " + fmt(I)
-            : "间隔取上限 " + fmt(I) + "（" + fmt(lo) + "–" + fmt(hi) + " 里最大）";
+          var solveNote;
+          if (T <= G) {
+            solveNote = "连续取尽可能小的 " + fmt(C) + "（不超过 5），第 " + fmt(T) +
+              " 个就在第一组里；间隔取 " + fmt(I) + "，把其余的都跳过，再大保存结果也不变。";
+          } else if (C > 1) {
+            solveNote = "连续再小第 " + fmt(T) + " 个就会被跳过，所以连续取 " + fmt(C) +
+              "（不超过 5 里尽可能小），在这个连续下间隔尽量大，取 " + fmt(I) + "。";
+          } else {
+            solveNote = "连续取尽可能小的 " + fmt(C) + "（不超过 5），在这个连续下间隔尽量大，取 " +
+              fmt(I) + "。";
+          }
           document.getElementById("status").textContent =
-            intervalNote + "，连续 " + fmt(C) + " 是能让第 " + fmt(T) + " 个被保存到的最小值。" +
+            solveNote +
             "第 " + fmt(T) + " 个落在第 " + fmt(targetIdx + 1) + " 组（" +
             fmt(tr.start) + " – " + fmt(tr.end) + "），" + where + "，保存到了。";
 
@@ -656,7 +630,7 @@
           renderRanges(N, G, I, sim.groups, targetIdx, T);
         }
 
-        [totalEl, targetEl, minEl, maxEl].forEach(function (el) {
+        [totalEl, targetEl].forEach(function (el) {
           el.addEventListener("input", update);
         });
 
