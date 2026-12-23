@@ -16,9 +16,10 @@ function pickVal(name) {
 var tokenVal = pickVal('PDDAccessToken') || headerVal('AccessToken') || pickVal('access_token');
 var uidVal = pickVal('pdd_user_id') || pickVal('pdduid');
 var tubeVal = pickVal('tubetoken');
+var verifyVal = headerVal('verifyauthtoken') || pickVal('verifyauthtoken');
 
 if (tokenVal && uidVal) {
-  var ck = 'PDDAccessToken=' + tokenVal + ';pdd_user_id=' + uidVal + ';' + (tubeVal ? 'tubetoken=' + tubeVal + ';' : '');
+  var ck = 'PDDAccessToken=' + tokenVal + ';pdd_user_id=' + uidVal + ';' + (tubeVal ? 'tubetoken=' + tubeVal + ';' : '') + (verifyVal ? 'verifyauthtoken=' + verifyVal + ';' : '');
   var old = $prefs.valueForKey('PDD_COOKIE_QX');
   if (old !== ck) {
     $prefs.setValueForKey(ck, 'PDD_COOKIE_QX');
