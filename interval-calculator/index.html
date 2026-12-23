@@ -105,6 +105,37 @@
         border-color: var(--accent);
         box-shadow: 0 0 0 3px var(--save-soft);
       }
+      .field-wide { grid-column: 1 / -1; }
+      .seg {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+      }
+      .seg button {
+        min-height: 52px;
+        font-size: 20px;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+        font-family: inherit;
+        color: var(--muted);
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: var(--radius);
+        cursor: pointer;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      @media (prefers-color-scheme: dark) {
+        .seg button[aria-pressed="true"] { color: #0b1512; }
+      }
+      .seg button:focus-visible {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--save-soft);
+      }
       .error {
         display: none;
         margin-top: 16px;
@@ -332,7 +363,7 @@
   <body>
     <main>
       <h1>间隔连续计算器</h1>
-      <p class="lede">输入总次数和必须保存到的序号，反推间隔和连续该设多少：连续尽可能小（不超过 5），在这个连续下间隔尽量大，间隔不固定死。</p>
+      <p class="lede">输入总次数和必须保存到的序号，再选连续（1 到 5），反推间隔该设多少：按你选的连续，间隔尽量大，间隔不固定死。</p>
 
       <div class="inputs">
         <div class="field">
@@ -344,6 +375,17 @@
           <label for="target">必须保存到的序号</label>
           <input id="target" type="number" inputmode="numeric" min="1" step="1" value="1000" />
           <span class="hint">第几个一定要保存到</span>
+        </div>
+        <div class="field field-wide">
+          <label id="continuous-label">连续</label>
+          <div class="seg" role="group" aria-labelledby="continuous-label">
+            <button type="button" data-value="1" aria-pressed="true">1</button>
+            <button type="button" data-value="2" aria-pressed="false">2</button>
+            <button type="button" data-value="3" aria-pressed="false">3</button>
+            <button type="button" data-value="4" aria-pressed="false">4</button>
+            <button type="button" data-value="5" aria-pressed="false">5</button>
+          </div>
+          <span class="hint">1 到 5 自己选，每组保存的个数 = 连续 + 1</span>
         </div>
       </div>
 
@@ -389,7 +431,7 @@
       <p class="rule">
         规则：每组连续保存的个数 = <b>连续 + 1</b>，跳过的个数 = <b>间隔</b>，从第 1 个开始循环。
         比如间隔 3、连续 2，就是保存 1-2-3，跳过 4-5-6，再保存 7-8-9。
-        计算时先让连续尽可能小（1 到 5 之间，优先最小），再在这个连续下把间隔取到最大，让目标序号正好落在某个保存区间里。目标就在第一组时，间隔取到把其余的都跳过为止，再大保存结果也不变。
+        计算时连续由你选（1 到 5），间隔取到最大，让目标序号正好落在某个保存区间里。目标就在第一组时，间隔取到把其余的都跳过为止，再大保存结果也不变；目标正好是第一组后面第一个时，间隔只能取 0（不跳过，全部保存）。
       </p>
     </main>
 
@@ -397,6 +439,8 @@
       (function () {
         var totalEl = document.getElementById("total");
         var targetEl = document.getElementById("target");
+        var segButtons = document.querySelectorAll(".seg button");
+        var continuous = 1;
         var errorEl = document.getElementById("error");
         var resultEl = document.getElementById("result");
         var copyNote = document.getElementById("copy-note");
@@ -408,25 +452,19 @@
 
         // 规则：每组保存 G = 连续+1 个，跳过 I = 间隔 个，从第 1 个循环。
         // 目标序号 T 必须落在保存区间里：(T-1) mod (G+I) < G。
-        // 求解顺序：连续 C 在 1..5 里尽可能小（优先最小）；
-        // 在该连续下间隔 I 尽量大（I 至少为 1）。
+        // 连续 C 由用户选（1..5），在该连续下间隔 I 尽量大。
         // 目标落在第 k 组（k 从 0 数）时周期 P = G+I 须满足 kP <= T-1 < kP+G。
         // k=1 时 P 最大可取 T-1，即 I = T-1-G，这就是间隔的最大值；
         // 目标就在第一组（T <= G）时任何间隔都命中，间隔取到把其余
         // 全部跳过为止（N-G），再大保存结果也不变。
-        function solve(N, T) {
-          for (var C = 1; C <= 5; C++) {
-            var G = C + 1;
-            if (T <= G) {
-              return { continuous: C, group: G, interval: Math.max(1, N - G) };
-            }
-            var I = T - 1 - G;
-            if (I >= 1) {
-              return { continuous: C, group: G, interval: I };
-            }
-            // I < 1 说明这个连续下目标必被跳过，换大一点的连续再试
+        function solve(N, T, C) {
+          var G = C + 1;
+          if (T <= G) {
+            return { continuous: C, group: G, interval: Math.max(1, N - G) };
           }
-          return null;
+          // I = T-1-G 时目标正好是第二组的第一个，间隔最大；
+          // T = G+1 时 I = 0，只能不跳过、全部保存。
+          return { continuous: C, group: G, interval: T - 1 - G };
         }
 
         // 按 G、I 实际跑一遍的汇总（用周期算，不逐个枚举）
@@ -579,11 +617,7 @@
           errorEl.classList.remove("show");
           resultEl.hidden = false;
 
-          var sol = solve(N, T);
-          if (!sol) {
-            showError("连续不超过 5 时，没法让第 " + fmt(T) + " 个被保存到。换一个序号试试。");
-            return;
-          }
+          var sol = solve(N, T, continuous);
           var I = sol.interval;
           var G = sol.group;
           var C = sol.continuous;
@@ -597,23 +631,22 @@
           document.getElementById("out-continuous-unit").textContent =
             "每组连续保存 " + fmt(G) + " 个";
 
-          var targetIdx = Math.floor((T - 1) / (G + I));
-          var tr = groupRange(N, G, I, targetIdx);
+          var targetIdx = I === 0 ? 0 : Math.floor((T - 1) / (G + I));
+          var tr = I === 0 ? { start: 1, end: N } : groupRange(N, G, I, targetIdx);
           var where;
           if (tr.end === tr.start) where = "这一组只有它一个";
           else if (T === tr.end) where = "是这一组的最后一个";
           else if (T === tr.start) where = "是这一组的第一个";
           else where = "是这一组的第 " + fmt(T - tr.start + 1) + " 个";
           var solveNote;
-          if (T <= G) {
-            solveNote = "连续取尽可能小的 " + fmt(C) + "（不超过 5），第 " + fmt(T) +
-              " 个就在第一组里；间隔取 " + fmt(I) + "，把其余的都跳过，再大保存结果也不变。";
-          } else if (C > 1) {
-            solveNote = "连续再小第 " + fmt(T) + " 个就会被跳过，所以连续取 " + fmt(C) +
-              "（不超过 5 里尽可能小），在这个连续下间隔尽量大，取 " + fmt(I) + "。";
+          if (I === 0) {
+            solveNote = "连续按你选的 " + fmt(C) + "，第 " + fmt(T) +
+              " 个正好是第一组后面第一个，间隔只能取 0（不跳过，全部保存），间隔再大它就会被跳过。";
+          } else if (T <= G) {
+            solveNote = "连续按你选的 " + fmt(C) + "，第 " + fmt(T) +
+              " 个就在第一组里；间隔尽量大取 " + fmt(I) + "，把其余的都跳过，再大保存结果也不变。";
           } else {
-            solveNote = "连续取尽可能小的 " + fmt(C) + "（不超过 5），在这个连续下间隔尽量大，取 " +
-              fmt(I) + "。";
+            solveNote = "连续按你选的 " + fmt(C) + "，间隔尽量大取 " + fmt(I) + "。";
           }
           document.getElementById("status").textContent =
             solveNote +
@@ -629,6 +662,16 @@
           renderBar(N, G, I, sim.groups, T);
           renderRanges(N, G, I, sim.groups, targetIdx, T);
         }
+
+        segButtons.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            continuous = Number(btn.getAttribute("data-value"));
+            segButtons.forEach(function (b) {
+              b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+            });
+            update();
+          });
+        });
 
         [totalEl, targetEl].forEach(function (el) {
           el.addEventListener("input", update);
