@@ -6,7 +6,7 @@ body{font-family:system-ui,sans-serif;margin:16px;background:#f6f7f9;color:#111}
 table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #ddd;padding:8px;text-align:right}th{background:#eef}
 td:first-child,th:first-child{text-align:left}.note{color:#555;font-size:14px}
 </style></head><body><div class="card"><h2>RCBO 试验电阻计算</h2>
-<div class="row"><div><label>Related</label><select id="rel"><option value="1">Yes 0.85/1.1Un</option><option value="0">No 1.0Un</option></select></div><div><label>Type</label><select id="type"><option value="3">B 3In</option><option value="5" selected>C 5In</option><option value="10">D 10In</option></select></div><div><label>Un (V)</label><input id="un" type="number" value="230" step="any"></div><div><label>In (A)</label><input id="inn" type="number" value="32" step="any"></div><div><label>IΔn (mA)</label><input id="idn" type="number" value="30" step="any"></div></div><div id="out"></div><p class="note">R=电压/电流。IΔt档：IΔt+In=瞬时脱扣下限。5A~200A档取5、10、20、50、100、200A，且不超过瞬时脱扣下限。</p></div>
+<div class="row"><div><label>Related</label><select id="rel"><option value="1">Yes 0.85/1.1Un</option><option value="0">No 1.0Un</option></select></div><div><label>Type</label><select id="type"><option value="3">B 3In</option><option value="5" selected>C 5In</option><option value="10">D 10In</option></select></div><div><label>Un (V)</label><input id="un" type="number" value="230" step="any"></div><div><label>In (A)</label><input id="inn" type="number" value="32" step="any"></div><div><label>IΔn (mA)</label><input id="idn" type="number" value="30" step="any"></div></div><div id="out"></div><p class="note">R=电压/电流。IΔt档：矢量和 |IΔt+In|=瞬时脱扣下限，IΔt=√[(kIn)²−In²]。5A~200A档取5、10、20、50、100、200A，且不超过瞬时脱扣下限。</p></div>
 <script>
 const $=id=>document.getElementById(id);
 function fmt(x){return x>=100?x.toFixed(1):x>=10?x.toFixed(2):x>=1?x.toFixed(3):x.toFixed(4)}
@@ -17,7 +17,7 @@ function calc(){
  if(Idn>0.03)rows.push(['5IΔn',5*Idn]);else rows.push(['5IΔn或0.25A',0.25]);
  rows.push(['A型半波 1.4IΔn',1.4*Idn],['A型半波 2IΔn',2*Idn],['A型半波 2.8IΔn',2.8*Idn],['A型半波 4IΔn',4*Idn],['A型半波 7IΔn',7*Idn],['A型半波 0.35A',0.35],['A型半波 0.5A',0.5]);
  [5,10,20,50,100,200].forEach(a=>{if(a<=k*In)rows.push([a+'A',a])});
- rows.push(['IΔt（下限−In）',k*In-In]);
+ rows.push(['IΔt',Math.sqrt((k*In)**2-In**2)]);
  let h='<table><tr><th>试验电流档</th><th>电流(A)</th>'+volts.map(v=>'<th>'+v+'Un电阻(Ω)</th>').join('')+'</tr>';
  rows.forEach(r=>{h+='<tr><td>'+r[0]+'</td><td>'+fmt(r[1])+'</td>'+volts.map(v=>'<td>'+fmt(v*Un/r[1])+'</td>').join('')+'</tr>'});
  $('out').innerHTML=h+'</table>';
