@@ -1,11 +1,11 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RCBO 试验电阻计算</title><style>
+<title>剩余电流阻值计算</title><style>
 body{font-family:system-ui,sans-serif;margin:16px;background:#f6f7f9;color:#111}
 .card{background:#fff;border-radius:12px;padding:16px;max-width:900px;margin:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>div{flex:1;min-width:90px}label{display:block;margin:10px 0 4px}input,select{width:100%;padding:10px;font-size:16px;box-sizing:border-box}
 table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #ddd;padding:8px;text-align:right}th{background:#eef}
 td:first-child,th:first-child{text-align:left}.note{color:#555;font-size:14px}
-</style></head><body><div class="card"><h2>RCBO 试验电阻计算</h2>
+</style></head><body><div class="card"><h2 style="text-align:center">剩余电流阻值计算</h2>
 <div class="row"><div><label>Related</label><select id="rel"><option value="1">Yes 0.85/1.1Un</option><option value="0">No 1.0Un</option></select></div><div><label>Type</label><select id="type"><option value="3">B 3In</option><option value="5" selected>C 5In</option><option value="10">D 10In</option></select></div></div><div class="row"><div><label>Un (V)</label><input id="un" type="number" value="230" step="any"></div><div><label>In (A)</label><input id="inn" type="number" value="32" step="any"></div><div><label>IΔn (mA)</label><input id="idn" type="number" value="30" step="any"></div></div><div id="out"></div><p class="note">R=电压/电流。IΔt=k×In（B=3，C=5，D=10）。5A~200A档取5、10、20、50、100、200A，且不超过瞬时脱扣下限。</p></div>
 <script>
 const $=id=>document.getElementById(id);
