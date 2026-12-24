@@ -28,7 +28,7 @@ ADMIN_PAGE="""<!doctype html><meta name=viewport content='width=device-width,ini
 <input id=ap type=password placeholder=管理员密码><br><br>
 <button onclick=invite()>生成客户链接</button><button onclick=list()>查看客户</button><br><br><input id=room placeholder=客户名称>
 <input id=npw type=password placeholder=新管理员密码><button onclick=chpw()>改管理员密码</button><br><br><button onclick=act('create')>创建</button><button onclick=act('reset')>重置密码</button><pre id=out></pre>
-<script>async function invite(){let r=await fetch('/api/invite',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ap:ap.value})});out.textContent=location.origin+'/join/'+await r.text()}
+<script>async function invite(){let r=await fetch('/api/invite',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ap:ap.value})});let u=location.origin+'/join/'+await r.text();out.innerHTML=u+' <button onclick="navigator.clipboard.writeText(\''+u+'\');this.textContent=\'已复制\'">复制</button>'}
 async function list(){let r=await fetch('/api/list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ap:ap.value})});out.textContent=await r.text()}
 async function chpw(){let r=await fetch('/api/chpw',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ap:ap.value,npw:npw.value})});out.textContent=await r.text()}
 async function act(a){let r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ap:ap.value,act:a,room:room.value,pw:''})});out.textContent=await r.text()}</script>"""
