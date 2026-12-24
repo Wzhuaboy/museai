@@ -1,6 +1,6 @@
 {
   "date": "2026-11-18",
-  "count": 1,
+  "count": 2,
   "scripts": [
     {
       "id": 2830,
@@ -10,6 +10,15 @@
       "download_sha256": "5f00af6aba642dff75475ed14e90a38dd38bc33ad5f924ea06ad8036035ad3f1",
       "verify": "strip_match_head11_tail12",
       "bytes": 18323
+    },
+    {
+      "id": 2831,
+      "filename": "ks改良版小飞专属翻倍版本.js",
+      "upload_time": "2026-11-18 21:18:54",
+      "api_hash": "71034c68527b5be29d98f57954df7ec4a55e92685b6573947846f137439b330f",
+      "download_sha256": "7c817f1dd4af54e98b55188219c40c8bf1dc486937eed2176b2315e03a5c5ef2",
+      "verify": "strip_match_head11_tail12",
+      "bytes": 36836
     }
   ]
 }

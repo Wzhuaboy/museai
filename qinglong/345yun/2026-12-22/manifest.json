@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-22",
+  "count": 1,
+  "scripts": [
+    {
+      "id": 2899,
+      "filename": "九品小县令-现金.py",
+      "upload_time": "2026-12-22 18:57:08",
+      "api_hash": "e0ace7c536c708e012daeaf9faa858a63c90c6897b302e6ba1bcd9a67e22b777",
+      "download_sha256": "ffa4f022f41e34f36b2b7c791e9565cc6493c86b2d2933a52ca8d94ff139ee4c",
+      "verify": "strip_match_head11_tail12",
+      "bytes": 17920
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-22",
+  "count": 1,
+  "scripts": [
+    {
+      "id": 2840,
+      "filename": "花生日记1.5支持无门槛提现.py",
+      "upload_time": "2026-11-22 20:04:46",
+      "api_hash": "f84c92e4dbd9e3a3fe354c6bae586ab6d274a0095ccc10368f25f3dfee9ad8f7",
+      "download_sha256": "0e5ef3ba58edaa571f27ec3d5d214446bf828b214cb8489c130f647921cc0043",
+      "verify": "strip_match_head11_tail12",
+      "bytes": 49078
+    }
+  ]
+}
