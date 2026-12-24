@@ -13,11 +13,9 @@ function fmt(x){return x>=100?x.toFixed(1):x>=10?x.toFixed(2):x>=1?x.toFixed(3):
 function calc(){
  const rel=+$('rel').value,k=+$('type').value,Un=+$('un').value,In=+$('inn').value,Idn=+$('idn').value/1000;
  const volts=rel?[0.85,1.1]:[1];
- let rows=[['IΔn',Idn],['2IΔn',2*Idn]];
- if(Idn>0.03)rows.push(['5IΔn',5*Idn]);else rows.push(['5IΔn或0.25A',0.25]);
- rows.push(['A型半波 1.4IΔn',1.4*Idn],['A型半波 2IΔn',2*Idn],['A型半波 2.8IΔn',2.8*Idn],['A型半波 4IΔn',4*Idn],['A型半波 7IΔn',7*Idn],['A型半波 0.35A',0.35],['A型半波 0.5A',0.5]);
+ let rows=[['IΔn',Idn],['2IΔn',2*Idn],['5IΔn',5*Idn],['0.25A',0.25],['IΔt',k*In]];
  [5,10,20,50,100,200].forEach(a=>{if(a<=k*In)rows.push([a+'A',a])});
- rows.push(['IΔt',k*In]);
+ rows.push(['A 1.4IΔn',1.4*Idn],['A 2IΔn',2*Idn],['A 2.8IΔn',2.8*Idn],['A 4IΔn',4*Idn],['A 7IΔn',7*Idn],['A 0.35A',0.35],['A 0.5A',0.5]);
  let h='<table><tr><th>试验电流档</th><th>电流(A)</th>'+volts.map(v=>'<th>'+v+'Un电阻(Ω)</th>').join('')+'</tr>';
  rows.forEach(r=>{h+='<tr><td>'+r[0]+'</td><td>'+fmt(r[1])+'</td>'+volts.map(v=>'<td>'+fmt(v*Un/r[1])+'</td>').join('')+'</tr>'});
  $('out').innerHTML=h+'</table>';
