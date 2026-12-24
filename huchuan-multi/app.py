@@ -1,7 +1,8 @@
 import os,json,hashlib,secrets,time,re
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import urlparse,parse_qs
-PORT=int(os.environ.get("PORT","8898")); DATA=os.environ.get("DATA","./data"); ADMIN=os.environ.get("ADMIN_PASS","")
+PORT=int(os.environ.get("PORT","8898")); DATA=os.environ.get("DATA","./data"); ADMIN=os.environ.get("ADMIN_PASS","");ADMIN_FILE=os.path.join(DATA,'admin.txt')
+if os.path.exists(ADMIN_FILE):ADMIN=open(ADMIN_FILE).read().strip()
 os.makedirs(DATA,exist_ok=True); DB=os.path.join(DATA,"db.json")
 def load():
  try:return json.load(open(DB))
@@ -26,9 +27,10 @@ ADMIN_PAGE="""<!doctype html><meta name=viewport content='width=device-width,ini
 <body style='font-family:system-ui;max-width:700px;margin:auto;padding:16px'><h2>客户管理</h2>
 <input id=ap type=password placeholder=管理员密码><br><br>
 <button onclick=invite()>生成客户链接</button><button onclick=list()>查看客户</button><br><br><input id=room placeholder=客户名称>
-<button onclick=act('create')>创建</button><button onclick=act('reset')>重置密码</button><pre id=out></pre>
+<input id=npw type=password placeholder=新管理员密码><button onclick=chpw()>改管理员密码</button><br><br><button onclick=act('create')>创建</button><button onclick=act('reset')>重置密码</button><pre id=out></pre>
 <script>async function invite(){let r=await fetch('/api/invite',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ap:ap.value})});out.textContent=location.origin+'/join/'+await r.text()}
 async function list(){let r=await fetch('/api/list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ap:ap.value})});out.textContent=await r.text()}
+async function chpw(){let r=await fetch('/api/chpw',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ap:ap.value,npw:npw.value})});out.textContent=await r.text()}
 async function act(a){let r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ap:ap.value,act:a,room:room.value,pw:''})});out.textContent=await r.text()}</script>"""
 JOIN="""<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><body style='font-family:system-ui;max-width:700px;margin:auto;padding:16px'><h2>创建账户</h2><input id=n placeholder=名称(英文数字)><br><br><input id=p type=password placeholder=设置密码><br><br><button onclick=go()>创建</button><pre id=o></pre><script>async function go(){let r=await fetch('/api/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:location.pathname.split('/')[2],name:n.value,p:p.value})});o.textContent=await r.text()}</script>"""
 class H(BaseHTTPRequestHandler):
@@ -56,6 +58,10 @@ class H(BaseHTTPRequestHandler):
    if not re.fullmatch(r'[A-Za-z0-9_-]+',room):return self.sendb('网址名只能英文数字',code=400)
    old=d['rooms'].get(room,{"msgs":[],"tokens":[]});old.update(salt='',hash='',tokens=[]);d['rooms'][room]=old;save(d)
    return self.sendb('完成: /'+room)
+  if self.path=='/api/chpw':
+   b=self.body()
+   if b.get('ap')!=ADMIN or len(b.get('npw',''))<8:return self.sendb('旧密码错误或新密码少于8位',code=400)
+   open(ADMIN_FILE,'w').write(b['npw']);globals()['ADMIN']=b['npw'];return self.sendb('管理员密码已改')
   if self.path=='/api/invite':
    b=self.body()
    if b.get('ap')!=ADMIN:return self.sendb('err',code=401)
