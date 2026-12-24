@@ -25,9 +25,12 @@ async function up(){let fd=new FormData();fd.append('room',room);fd.append('file
 ADMIN_PAGE="""<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>管理</title>
 <body style='font-family:system-ui;max-width:700px;margin:auto;padding:16px'><h2>客户管理</h2>
 <input id=ap type=password placeholder=管理员密码><br><br>
-<input id=room placeholder=客户网址名(英文数字)>
+<button onclick=invite()>生成客户链接</button><button onclick=list()>查看客户</button><br><br><input id=room placeholder=客户名称>
 <button onclick=act('create')>创建</button><button onclick=act('reset')>重置密码</button><pre id=out></pre>
-<script>async function act(a){let r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ap:ap.value,act:a,room:room.value,pw:''})});out.textContent=await r.text()}</script>"""
+<script>async function invite(){let r=await fetch('/api/invite',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ap:ap.value})});out.textContent=location.origin+'/join/'+await r.text()}
+async function list(){let r=await fetch('/api/list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ap:ap.value})});out.textContent=await r.text()}
+async function act(a){let r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ap:ap.value,act:a,room:room.value,pw:''})});out.textContent=await r.text()}</script>"""
+JOIN="""<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><body style='font-family:system-ui;max-width:700px;margin:auto;padding:16px'><h2>创建账户</h2><input id=n placeholder=名称(英文数字)><br><br><input id=p type=password placeholder=设置密码><br><br><button onclick=go()>创建</button><pre id=o></pre><script>async function go(){let r=await fetch('/api/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:location.pathname.split('/')[2],name:n.value,p:p.value})});o.textContent=await r.text()}</script>"""
 class H(BaseHTTPRequestHandler):
  def log_message(self,*a):pass
  def body(self):return json.loads(self.rfile.read(int(self.headers.get('Content-Length',0))) or b'{}')
@@ -41,6 +44,7 @@ class H(BaseHTTPRequestHandler):
    room=parse_qs(u.query).get('room',[''])[0];d=load();r=d['rooms'].get(room)
    if not r or self.headers.get('Authorization') not in r.get('tokens',[]):return self.sendb('[]','application/json',401)
    return self.sendb(json.dumps(r['msgs'],ensure_ascii=False),'application/json')
+  if u.path.startswith('/join/'):return self.sendb(JOIN)
   if re.fullmatch(r'/[A-Za-z0-9_-]+',u.path):return self.sendb(PAGE)
   self.sendb('not found',code=404)
  def do_POST(self):
@@ -52,6 +56,20 @@ class H(BaseHTTPRequestHandler):
    if not re.fullmatch(r'[A-Za-z0-9_-]+',room):return self.sendb('网址名只能英文数字',code=400)
    old=d['rooms'].get(room,{"msgs":[],"tokens":[]});old.update(salt='',hash='',tokens=[]);d['rooms'][room]=old;save(d)
    return self.sendb('完成: /'+room)
+  if self.path=='/api/invite':
+   b=self.body()
+   if b.get('ap')!=ADMIN:return self.sendb('err',code=401)
+   code=secrets.token_hex(8);d.setdefault('invites',[]).append(code);save(d);return self.sendb(code)
+  if self.path=='/api/list':
+   b=self.body()
+   if b.get('ap')!=ADMIN:return self.sendb('err',code=401)
+   return self.sendb('\n'.join(d['rooms'].keys()) or '暂无客户')
+  if self.path=='/api/join':
+   b=self.body()
+   if b['code'] not in d.get('invites',[]):return self.sendb('链接无效或已使用',code=400)
+   if not re.fullmatch(r'[A-Za-z0-9_-]+',b['name']) or b['name'] in d['rooms']:return self.sendb('名称不可用',code=400)
+   salt,h=hp(b['p']);d['rooms'][b['name']]={"msgs":[],"tokens":[],"salt":salt,"hash":h};d['invites'].remove(b['code']);save(d)
+   return self.sendb('创建成功，你的网址: /'+b['name'])
   if self.path=='/api/login':
    b=self.body();r=d['rooms'].get(b['room'])
    if r and not r.get('hash'):
