@@ -10,7 +10,7 @@ def load():
 def save(d):json.dump(d,open(DB,"w"))
 def hp(pw,salt=None):
  salt=salt or secrets.token_hex(16);h=hashlib.pbkdf2_hmac("sha256",pw.encode(),bytes.fromhex(salt),200000).hex();return salt,h
-PAGE="""<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>互传</title>
+PAGE="""<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>互传</title><style>body{background:#f6f7f9}input,button{font-size:16px;padding:12px;border-radius:10px;border:1px solid #ddd;width:100%;box-sizing:border-box;margin:6px 0}button{background:#111;color:#fff;border:0}h2{text-align:center}</style>
 <body style='font-family:system-ui;max-width:700px;margin:auto;padding:16px'><h2 id=t></h2>
 <div id=login><input id=p type=password placeholder=密码 style='width:70%;padding:10px'><button onclick=login()>进入</button></div>
 <div id=app style=display:none><div id=msgs style='height:60vh;overflow:auto;border:1px solid #ddd;padding:8px'></div>
@@ -23,7 +23,7 @@ async function poll(){let r=await fetch('/api/msgs?room='+room,{headers:{Authori
 async function send(){await fetch('/api/send',{method:'POST',headers:{'Content-Type':'application/json',Authorization:tok},body:JSON.stringify({room,text:m.value})});m.value='';poll()}
 async function up(){let fd=new FormData();fd.append('room',room);fd.append('file',f.files[0]);await fetch('/api/upload',{method:'POST',headers:{Authorization:tok},body:fd});poll()}
 </script>"""
-ADMIN_PAGE="""<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>管理</title>
+ADMIN_PAGE="""<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>管理</title><style>body{background:#f6f7f9}input,button{font-size:16px;padding:12px;border-radius:10px;border:1px solid #ddd;width:100%;box-sizing:border-box;margin:6px 0}button{background:#111;color:#fff;border:0}h2{text-align:center}</style>
 <body style='font-family:system-ui;max-width:700px;margin:auto;padding:16px'><h2>客户管理</h2>
 <input id=ap type=password placeholder=管理员密码><br><br>
 <button onclick=invite()>生成客户链接</button><button onclick=list()>查看客户</button><br><br><input id=room placeholder=客户名称>
@@ -32,7 +32,7 @@ ADMIN_PAGE="""<!doctype html><meta name=viewport content='width=device-width,ini
 async function list(){let r=await fetch('/api/list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ap:ap.value})});out.textContent=await r.text()}
 async function chpw(){let r=await fetch('/api/chpw',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ap:ap.value,npw:npw.value})});out.textContent=await r.text()}
 async function act(a){let r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ap:ap.value,act:a,room:room.value,pw:''})});out.textContent=await r.text()}</script>"""
-JOIN="""<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><body style='font-family:system-ui;max-width:700px;margin:auto;padding:16px'><h2>创建账户</h2><input id=n placeholder=名称(英文数字)><br><br><input id=p type=password placeholder=设置密码><br><br><button onclick=go()>创建</button><pre id=o></pre><script>async function go(){let r=await fetch('/api/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:location.pathname.split('/')[2],name:n.value,p:p.value})});let t=await r.text();o.innerHTML=t+'<br><button onclick="navigator.clipboard.writeText(location.origin+\'/'+n.value+'\');this.textContent=\'已复制\'">一键复制网址</button>'}</script>"""
+JOIN="""<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><body style='font-family:system-ui;max-width:420px;margin:40px auto;padding:20px;background:#fff;border-radius:16px'><h2>创建账户<style>body{background:#f6f7f9}input,button{font-size:16px;padding:12px;border-radius:10px;border:1px solid #ddd;width:100%;box-sizing:border-box;margin:6px 0}button{background:#111;color:#fff;border:0}h2{text-align:center}</style></h2><input id=n placeholder=名称(英文数字)><br><br><input id=p type=password placeholder=设置密码><br><br><button onclick=go()>创建</button><pre id=o></pre><script>async function go(){let r=await fetch('/api/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:location.pathname.split('/')[2],name:n.value,p:p.value})});let t=await r.text();o.innerHTML=t+'<br><button onclick="navigator.clipboard.writeText(location.origin+\'/'+n.value+'\');this.textContent=\'已复制\'">一键复制网址</button>'}</script>"""
 class H(BaseHTTPRequestHandler):
  def log_message(self,*a):pass
  def body(self):return json.loads(self.rfile.read(int(self.headers.get('Content-Length',0))) or b'{}')
