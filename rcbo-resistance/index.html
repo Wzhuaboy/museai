@@ -17,7 +17,7 @@ function calc(){
  [5,10,20,50,100,200].forEach(a=>{if(a<=k*In)rows.push([a+'A',a])});
  rows.push(['A 1.4IΔn',1.4*Idn],['A 2IΔn',2*Idn],['A 2.8IΔn',2.8*Idn],['A 4IΔn',4*Idn],['A 7IΔn',7*Idn],['A 0.35A',0.35],['A 0.5A',0.5]);
  let h='<table><tr><th>试验电流档</th><th>Current</th>'+volts.map(v=>'<th>'+v+'Un电阻(Ω)</th>').join('')+'</tr>';
- rows.forEach(r=>{const cur=r[1]<1?fmt(r[1]*1000)+' mA':fmt(r[1])+' A';h+='<tr><td>'+r[0]+'</td><td>'+cur+'</td>'+volts.map(v=>'<td>'+fmt(v*Un/r[1])+'</td>').join('')+'</tr>'});
+ rows.forEach(r=>{const k2=r[0].startsWith('A ')?Math.SQRT2:1;const cur=r[1]<1?fmt(r[1]*1000)+' mA':fmt(r[1])+' A';h+='<tr><td>'+r[0]+'</td><td>'+cur+'</td>'+volts.map(v=>'<td>'+fmt(v*Un/(k2*r[1]))+'</td>').join('')+'</tr>'});
  $('out').innerHTML=h+'</table>';
 }
 document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));calc();
