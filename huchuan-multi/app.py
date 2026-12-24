@@ -25,9 +25,9 @@ async function up(){let fd=new FormData();fd.append('room',room);fd.append('file
 ADMIN_PAGE="""<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>管理</title>
 <body style='font-family:system-ui;max-width:700px;margin:auto;padding:16px'><h2>客户管理</h2>
 <input id=ap type=password placeholder=管理员密码><br><br>
-<input id=room placeholder=客户网址名(英文数字)><input id=pw placeholder=客户密码>
+<input id=room placeholder=客户网址名(英文数字)>
 <button onclick=act('create')>创建</button><button onclick=act('reset')>重置密码</button><pre id=out></pre>
-<script>async function act(a){let r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ap:ap.value,act:a,room:room.value,pw:pw.value})});out.textContent=await r.text()}</script>"""
+<script>async function act(a){let r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ap:ap.value,act:a,room:room.value,pw:''})});out.textContent=await r.text()}</script>"""
 class H(BaseHTTPRequestHandler):
  def log_message(self,*a):pass
  def body(self):return json.loads(self.rfile.read(int(self.headers.get('Content-Length',0))) or b'{}')
@@ -50,10 +50,12 @@ class H(BaseHTTPRequestHandler):
    if not ADMIN or b.get('ap')!=ADMIN:return self.sendb('管理员密码错误',code=401)
    room=b['room']
    if not re.fullmatch(r'[A-Za-z0-9_-]+',room):return self.sendb('网址名只能英文数字',code=400)
-   salt,h=hp(b['pw']);old=d['rooms'].get(room,{"msgs":[],"tokens":[]});old.update(salt=salt,hash=h,tokens=[]);d['rooms'][room]=old;save(d)
+   old=d['rooms'].get(room,{"msgs":[],"tokens":[]});old.update(salt='',hash='',tokens=[]);d['rooms'][room]=old;save(d)
    return self.sendb('完成: /'+room)
   if self.path=='/api/login':
    b=self.body();r=d['rooms'].get(b['room'])
+   if r and not r.get('hash'):
+    salt,h=hp(b['p']);r.update(salt=salt,hash=h)
    if r and hp(b['p'],r['salt'])[1]==r['hash']:
     tok=secrets.token_hex(24);r.setdefault('tokens',[]).append(tok);save(d);return self.sendb(json.dumps({"ok":1,"tok":tok}),'application/json')
    return self.sendb('{"ok":0}','application/json',401)
