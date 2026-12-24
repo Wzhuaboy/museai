@@ -8,6 +8,15 @@ def load():
  try:return json.load(open(DB))
  except:return {"rooms":{}}
 def save(d):json.dump(d,open(DB,"w"))
+def clean(d):
+ now=time.time()
+ for rn,r in d.get('rooms',{}).items():
+  r['msgs']=[m for m in r.get('msgs',[]) if isinstance(m,list) and now-m[0]<172800]
+  fd=os.path.join(DATA,'files',rn)
+  if os.path.isdir(fd):
+   for fn in os.listdir(fd):
+    fp=os.path.join(fd,fn)
+    if now-os.path.getmtime(fp)>172800:os.remove(fp)
 def hp(pw,salt=None):
  salt=salt or secrets.token_hex(16);h=hashlib.pbkdf2_hmac("sha256",pw.encode(),bytes.fromhex(salt),200000).hex();return salt,h
 PAGE="""<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>互传</title><style>body{background:#f6f7f9}input,button{font-size:16px;padding:12px;border-radius:10px;border:1px solid #ddd;width:100%;box-sizing:border-box;margin:6px 0}button{background:#2563eb;color:#fff;border:0;width:auto;padding:10px 18px}pre button{padding:6px 12px;font-size:14px}h2{text-align:center}</style>
@@ -21,7 +30,7 @@ async function login(){let r=await fetch('/api/login',{method:'POST',headers:{'C
 function show(){loginEl=document.getElementById('login');loginEl.style.display='none';app.style.display='block';poll();setInterval(poll,2000)}
 async function poll(){let r=await fetch('/api/msgs?room='+room,{headers:{Authorization:tok}});let d=await r.json();msgs.innerHTML=d.map(x=>'<p>'+x+'</p>').join('')}
 async function send(){await fetch('/api/send',{method:'POST',headers:{'Content-Type':'application/json',Authorization:tok},body:JSON.stringify({room,text:m.value})});m.value='';poll()}
-async function up(){let fd=new FormData();fd.append('room',room);fd.append('file',f.files[0]);await fetch('/api/upload',{method:'POST',headers:{Authorization:tok},body:fd});poll()}
+async function up(){if(f.files[0].size>104857600){alert('文件超过100MB');return}let fd=new FormData();fd.append('room',room);fd.append('file',f.files[0]);await fetch('/api/upload',{method:'POST',headers:{Authorization:tok},body:fd});poll()}
 </script>"""
 ADMIN_PAGE="""<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>管理</title><style>body{background:#f6f7f9}input,button{font-size:16px;padding:12px;border-radius:10px;border:1px solid #ddd;width:100%;box-sizing:border-box;margin:6px 0}button{background:#2563eb;color:#fff;border:0;width:auto;padding:10px 18px}pre button{padding:6px 12px;font-size:14px}h2{text-align:center}</style>
 <body style='font-family:system-ui;max-width:700px;margin:auto;padding:16px'><h2>客户管理</h2>
@@ -43,9 +52,15 @@ class H(BaseHTTPRequestHandler):
   u=urlparse(self.path)
   if u.path=='/admin':return self.sendb(ADMIN_PAGE)
   if u.path=='/api/msgs':
-   room=parse_qs(u.query).get('room',[''])[0];d=load();r=d['rooms'].get(room)
+   room=parse_qs(u.query).get('room',[''])[0];d=load();clean(d);save(d);r=d['rooms'].get(room)
    if not r or self.headers.get('Authorization') not in r.get('tokens',[]):return self.sendb('[]','application/json',401)
-   return self.sendb(json.dumps(r['msgs'],ensure_ascii=False),'application/json')
+   return self.sendb(json.dumps([m[1] for m in r['msgs']],ensure_ascii=False),'application/json')
+  if u.path.startswith('/file/'):
+   parts=u.path.split('/');room,fn=parts[2],parts[3];d=load();r=d['rooms'].get(room);q=parse_qs(u.query)
+   if not r or q.get('tok',[''])[0] not in r.get('tokens',[]):return self.sendb('unauth',code=401)
+   fp=os.path.join(DATA,'files',room,fn)
+   if not os.path.exists(fp):return self.sendb('not found',code=404)
+   return self.sendb(open(fp,'rb').read(),'application/octet-stream')
   if u.path.startswith('/join/'):return self.sendb(JOIN)
   if re.fullmatch(r'/[A-Za-z0-9_-]+',u.path):return self.sendb(PAGE)
   self.sendb('not found',code=404)
@@ -86,7 +101,15 @@ class H(BaseHTTPRequestHandler):
   if self.path=='/api/send':
    b=self.body();r=d['rooms'].get(b['room'])
    if not r or self.headers.get('Authorization') not in r.get('tokens',[]):return self.sendb('unauth',code=401)
-   r['msgs'].append(time.strftime('%H:%M ')+b['text']);save(d);return self.sendb('ok')
+   clean(d);r['msgs'].append([time.time(),time.strftime('%H:%M ')+b['text']]);save(d);return self.sendb('ok')
   if self.path=='/api/upload':
-   return self.sendb('文件上传演示版暂未接')
+   ln=int(self.headers.get('Content-Length',0))
+   if ln>104857600:return self.sendb('文件超过100MB',code=413)
+   raw=self.rfile.read(ln);ct=self.headers.get('Content-Type','');bd=ct.split('boundary=')[-1].encode()
+   room=re.search(rb'name="room"\r\n\r\n([^\r]+)',raw).group(1).decode();r=d['rooms'].get(room)
+   if not r or self.headers.get('Authorization') not in r.get('tokens',[]):return self.sendb('unauth',code=401)
+   m=re.search(rb'filename="([^"]+)"\r\nContent-Type: [^\r]+\r\n\r\n(.*?)\r\n--'+re.escape(bd),raw,re.S)
+   fn=os.path.basename(m.group(1).decode());data=m.group(2)
+   fd=os.path.join(DATA,'files',room);os.makedirs(fd,exist_ok=True);open(os.path.join(fd,fn),'wb').write(data)
+   clean(d);r['msgs'].append([time.time(),time.strftime('%H:%M ')+'<a href="/file/'+room+'/'+fn+'?tok='+self.headers.get('Authorization')+'">文件: '+fn+'</a>']);save(d);return self.sendb('ok')
 ThreadingHTTPServer(('0.0.0.0',PORT),H).serve_forever()
