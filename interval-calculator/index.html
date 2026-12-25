@@ -33,7 +33,7 @@
 <body>
 <div class="wrap">
   <h1>间隔连续计算器</h1>
-  <div class="sub">三个工位共用一个间隔和连续，目标数一样且必须排在连续组第一个。<br>第一个一定保存；跳过（间隔－1）个后连续保存；之后每组之间跳过（间隔）个。间隔在50～300里全部列出。</div>
+  <div class="sub">三个工位共用一个间隔和连续，目标数一样且只要包含在连续组里就行。<br>第一个一定保存；跳过（间隔－1）个后连续保存；之后每组之间跳过（间隔）个。间隔在50～300里全部列出。</div>
   <div class="card">
     <div class="row">
       <div class="field"><label>工位1起始次数</label><input id="s1" type="number" value="628" min="1"></div>
@@ -74,13 +74,13 @@ function savedNumbers(start,interval,cont,final){
     for(let n=g;n<g+cont;n++)nums.push(n);
   return nums;
 }
-// 间隔可用：三个工位的目标数都正好是某一组的第一个
+// 间隔可用：三个工位的目标数都包含在某一组里
 function solveAll(starts,final,cont){
   const out=[];
   for(let interval=50;interval<=300;interval++){
     const ok=starts.every(s=>{
       const x=final-(s+interval);
-      return x>=0&&x%(interval+cont)===0;
+      return x>=0&&x%(interval+cont)<cont;
     });
     if(ok)out.push(interval);
   }
@@ -112,7 +112,7 @@ function render(){
   const list=solveAll(starts,final,cont);
   document.getElementById('listtitle').textContent='可用间隔（全部，共'+list.length+'个，点一个看详细编号）';
   if(!list.length){
-    res.innerHTML='<div class="err">连续'+cont+'时，间隔50～300里没有一个能让三个工位的'+final+'都排在组第一个。<br>换个连续数看下面对照表；都没有就是三个起始次数对不齐，需要调整起始次数。</div>';
+    res.innerHTML='<div class="err">连续'+cont+'时，间隔50～300里没有一个能让三个工位的'+final+'都包含在组里。<br>换个连续数看下面对照表；都没有就是三个起始次数对不齐，需要调整起始次数。</div>';
     return;
   }
   if(!list.includes(selInterval))selInterval=list[list.length-1];
@@ -123,7 +123,7 @@ function render(){
     b.onclick=()=>{selInterval=interval;render();};
     ilist.appendChild(b);
   }
-  res.innerHTML='<div class="big">三个工位共用：间隔设 <b>'+selInterval+'</b>，连续设 <b>'+cont+'</b><br>目标数 '+final+' 在三个工位都排在连续组第一个</div>';
+  res.innerHTML='<div class="big">三个工位共用：间隔设 <b>'+selInterval+'</b>，连续设 <b>'+cont+'</b><br>目标数 '+final+' 在三个工位都包含在连续组里</div>';
   const lines=[];
   starts.forEach((s,idx)=>{
     const nums=savedNumbers(s,selInterval,cont,final);
