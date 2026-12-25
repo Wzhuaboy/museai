@@ -33,7 +33,7 @@
 <body>
 <div class="wrap">
   <h1>间隔连续计算器</h1>
-  <div class="sub">第一个一定保存；跳过（间隔－1）个后连续保存；之后每组之间跳过（间隔）个。<br>在间隔50～300、连续1～10里找设置，让最终整100落在连续组里的间隔全部列出，点任意一个看保存序列。</div>
+  <div class="sub">第一个一定保存；跳过（间隔－1）个后连续保存；之后每组之间跳过（间隔）个。<br>在间隔50～300、连续1～10里找设置，让最终整100排在连续组第一个的间隔全部列出，点任意一个看保存序列。</div>
   <div class="card">
     <div class="row">
       <div class="field"><label>起始次数（第一个）</label><input id="start" type="number" value="628" min="1"></div>
@@ -75,7 +75,7 @@ function solveAll(start,final,cont){
     const gs=groups(start,interval,cont,final);
     for(let k=0;k<gs.length;k++){
       const g=start+interval+k*(interval+cont);
-      if(final>=g&&final<=g+cont-1){
+      if(final===g){
         const saved=1+gs.reduce((s,[a,b])=>s+(b-a+1),0);
         out.push({interval,group:[g,g+cont-1],saved,groups:gs});
         break;
@@ -109,7 +109,7 @@ function render(){
   document.getElementById('listtitle').textContent='可用间隔（全部，共'+list.length+'个，点一个看序列）';
   ilist.innerHTML='';
   if(!list.length){
-    res.innerHTML='<div class="err">连续'+cont+'在间隔50～300里没有能让'+final+'落在组里的设置，换个连续数看对照表</div>';
+    res.innerHTML='<div class="err">连续'+cont+'在间隔50～300里没有能让'+final+'排在组第一个的设置，换个连续数看对照表</div>';
     return;
   }
   if(!list.some(x=>x.interval===selInterval))selInterval=list[list.length-1].interval;
@@ -122,7 +122,7 @@ function render(){
   }
   const s=list.find(x=>x.interval===selInterval);
   res.innerHTML='<div class="big">间隔设 <b>'+s.interval+'</b>，连续设 <b>'+cont+'</b><br>'+
-    '第一个保存 '+start+'，'+final+' 落在 '+s.group[0]+'～'+s.group[1]+' 这一组<br>'+
+    '第一个保存 '+start+'，'+final+' 是 '+s.group[0]+'～'+s.group[1]+' 这一组的第一个<br>'+
     '到 '+final+' 为止共保存 '+s.saved+' 个</div>';
   const parts=['<span class="hl">'+start+'</span>'];
   for(const [a,b] of s.groups){
@@ -131,7 +131,7 @@ function render(){
     else parts.push(a+'～'+b);
   }
   seq.innerHTML=parts.join('，');
-  lastText='起始'+start+'，最终'+final+'：间隔'+s.interval+'，连续'+cont+'，'+final+'落在'+s.group[0]+'～'+s.group[1]+'组，共保存'+s.saved+'个';
+  lastText='起始'+start+'，最终'+final+'：间隔'+s.interval+'，连续'+cont+'，'+final+'是'+s.group[0]+'～'+s.group[1]+'组第一个，共保存'+s.saved+'个';
 }
 document.getElementById('calc').onclick=()=>{selInterval=null;render();};
 document.getElementById('copy').onclick=async()=>{
