@@ -11,127 +11,127 @@
   .sub{text-align:center;color:#666;font-size:13px;margin-bottom:18px;line-height:1.6}
   .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
   .row{display:flex;gap:12px;flex-wrap:wrap}
-  .field{flex:1;min-width:140px}
+  .field{flex:1;min-width:120px}
   label{display:block;font-size:13px;color:#555;margin-bottom:6px}
   input,select{width:100%;box-sizing:border-box;font-size:18px;padding:10px;border:1px solid #ccc;border-radius:8px}
-  button{width:100%;font-size:17px;padding:12px;border:0;border-radius:8px;background:#1677ff;color:#fff;margin-top:14px;cursor:pointer}
+  button.main{width:100%;font-size:17px;padding:12px;border:0;border-radius:8px;background:#1677ff;color:#fff;margin-top:14px;cursor:pointer}
   .big{font-size:20px;text-align:center;line-height:1.7}
   .big b{color:#1677ff;font-size:26px}
-  .err{color:#d4380d;text-align:center}
+  .err{color:#d4380d;text-align:center;line-height:1.7}
   table{width:100%;border-collapse:collapse;font-size:14px}
   th,td{padding:8px 6px;border-bottom:1px solid #eee;text-align:center}
   tr.sel td{background:#e6f0ff;font-weight:600}
   tr[data-c]{cursor:pointer}
-  .seq{font-size:14px;line-height:1.9;word-break:break-all}
+  .seq{font-size:15px;line-height:2;word-break:break-all}
   .hl{background:#ffe58f;border-radius:4px;padding:1px 4px;font-weight:700}
-  .note{color:#888;font-size:12px;line-height:1.6}
-  .chip{display:inline-block;margin:4px;padding:8px 14px;border:1px solid #1677ff;border-radius:999px;color:#1677ff;background:#fff;font-size:16px;cursor:pointer}
+  .chip{display:inline-block;margin:4px;padding:8px 16px;border:1px solid #1677ff;border-radius:999px;color:#1677ff;background:#fff;font-size:17px;cursor:pointer}
   .chip.sel{background:#1677ff;color:#fff;font-weight:700}
-  .chip small{display:block;font-size:11px;opacity:.8}
+  .station{font-weight:700;margin:14px 0 4px}
+  .note{color:#888;font-size:12px;line-height:1.6}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>间隔连续计算器</h1>
-  <div class="sub">第一个一定保存；跳过（间隔－1）个后连续保存；之后每组之间跳过（间隔）个。<br>在间隔50～300、连续1～10里找设置，让最终整100排在连续组第一个的间隔全部列出，点任意一个看保存序列。</div>
+  <div class="sub">三个工位共用一个间隔和连续，目标数一样且必须排在连续组第一个。<br>第一个一定保存；跳过（间隔－1）个后连续保存；之后每组之间跳过（间隔）个。间隔在50～300里全部列出。</div>
   <div class="card">
     <div class="row">
-      <div class="field"><label>起始次数（第一个）</label><input id="start" type="number" value="628" min="1"></div>
-      <div class="field"><label>最终整100</label><input id="final" type="number" value="2000" step="100" min="100"></div>
+      <div class="field"><label>工位1起始次数</label><input id="s1" type="number" value="628" min="1"></div>
+      <div class="field"><label>工位2起始次数</label><input id="s2" type="number" placeholder="请输入" min="1"></div>
+      <div class="field"><label>工位3起始次数</label><input id="s3" type="number" placeholder="请输入" min="1"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div class="field"><label>目标保存数（整100）</label><input id="final" type="number" value="2000" step="100" min="100"></div>
       <div class="field"><label>连续（1～10）</label><select id="cont"></select></div>
     </div>
-    <button id="calc">计算</button>
+    <button class="main" id="calc">计算</button>
   </div>
   <div class="card" id="result"></div>
-  <div class="card"><div style="font-weight:600;margin-bottom:8px" id="listtitle">可用间隔（全部）</div><div id="ilist"></div></div>
   <div class="card">
-    <div style="font-weight:600;margin-bottom:8px">连续1～10对照（点一行切换）</div>
-    <table><thead><tr><th>连续</th><th>可用间隔</th><th>整100所在组</th><th>保存总数</th></tr></thead><tbody id="tbody"></tbody></table>
+    <div style="font-weight:600;margin-bottom:8px" id="listtitle">可用间隔（全部）</div>
+    <div id="ilist"></div>
   </div>
   <div class="card">
-    <div style="font-weight:600;margin-bottom:8px">保存序列（到最终整100为止）</div>
-    <div class="seq" id="seq"></div>
-    <button id="copy">复制结果</button>
+    <div style="font-weight:600;margin-bottom:8px">连续1～10对照（点一行切换）</div>
+    <table><thead><tr><th>连续</th><th>三个工位共用间隔</th></tr></thead><tbody id="tbody"></tbody></table>
+  </div>
+  <div class="card">
+    <div style="font-weight:600">详细保存编号</div>
+    <div id="detail"></div>
+    <button class="main" id="copy">复制结果</button>
     <div class="note" id="copymsg"></div>
   </div>
 </div>
 <script>
 const contSel=document.getElementById('cont');
 for(let c=1;c<=10;c++){const o=document.createElement('option');o.value=c;o.textContent=c;if(c===3)o.selected=true;contSel.appendChild(o);}
+let selInterval=null,lastText='';
 
-// 保存组：第一个单独；第k组(k>=0)起点 = start+interval+k*(interval+cont)，组内cont个
-function groups(start,interval,cont,upto){
-  const gs=[];
-  for(let k=0;;k++){
-    const g=start+interval+k*(interval+cont);
-    if(g>upto)break;
-    gs.push([g,Math.min(g+cont-1,upto)]);
-  }
-  return gs;
+// 某工位在该间隔/连续下的全部保存编号（到目标组结束）
+function savedNumbers(start,interval,cont,final){
+  const nums=[start];
+  for(let g=start+interval;g<=final;g+=interval+cont)
+    for(let n=g;n<g+cont;n++)nums.push(n);
+  return nums;
 }
-function solveAll(start,final,cont){
+// 间隔可用：三个工位的目标数都正好是某一组的第一个
+function solveAll(starts,final,cont){
   const out=[];
   for(let interval=50;interval<=300;interval++){
-    const gs=groups(start,interval,cont,final);
-    for(let k=0;k<gs.length;k++){
-      const g=start+interval+k*(interval+cont);
-      if(final===g){
-        const saved=1+gs.reduce((s,[a,b])=>s+(b-a+1),0);
-        out.push({interval,group:[g,g+cont-1],saved,groups:gs});
-        break;
-      }
-    }
+    const ok=starts.every(s=>{
+      const x=final-(s+interval);
+      return x>=0&&x%(interval+cont)===0;
+    });
+    if(ok)out.push(interval);
   }
   return out;
 }
-let selInterval=null;
-let lastText='';
 function render(){
-  const start=parseInt(document.getElementById('start').value,10);
+  const starts=[1,2,3].map(i=>parseInt(document.getElementById('s'+i).value,10));
   const final=parseInt(document.getElementById('final').value,10);
   const cont=parseInt(contSel.value,10);
-  const res=document.getElementById('result'),seq=document.getElementById('seq'),tbody=document.getElementById('tbody');
-  tbody.innerHTML='';seq.innerHTML='';lastText='';
-  if(!start||!final||start<1){res.innerHTML='<div class="err">起始次数和最终整100都要填正数</div>';return;}
-  if(final%100!==0){res.innerHTML='<div class="err">最终必须是整100，比如1000、2000</div>';return;}
-  if(final<=start){res.innerHTML='<div class="err">最终整100要大于起始次数</div>';return;}
-  const all=[];
-  for(let c=1;c<=10;c++){const list=solveAll(start,final,c);all.push({c,list,s:list.length?list[list.length-1]:null});}
-  for(const {c,list,s} of all){
+  const res=document.getElementById('result'),ilist=document.getElementById('ilist'),
+        tbody=document.getElementById('tbody'),detail=document.getElementById('detail');
+  ilist.innerHTML='';tbody.innerHTML='';detail.innerHTML='';lastText='';
+  document.getElementById('copymsg').textContent='';
+  if(starts.some(s=>!s||s<1)||!final){
+    res.innerHTML='<div class="err">三个工位的起始次数和目标保存数都要填</div>';
+    document.getElementById('listtitle').textContent='可用间隔（全部）';
+    return;
+  }
+  if(final%100!==0){res.innerHTML='<div class="err">目标保存数必须是整100，比如1000、2000</div>';return;}
+  if(starts.some(s=>final<=s)){res.innerHTML='<div class="err">目标保存数要大于三个工位的起始次数</div>';return;}
+  for(let c=1;c<=10;c++){
+    const list=solveAll(starts,final,c);
     const tr=document.createElement('tr');
     tr.dataset.c=c;if(c===cont)tr.className='sel';
-    tr.innerHTML='<td>'+c+'</td><td>'+(list.length?list.map(x=>x.interval).join('、'):'无解')+'</td><td>'+(s?(s.group[0]+'～'+s.group[1]):'—')+'</td><td>'+(s?s.saved:'—')+'</td>';
+    tr.innerHTML='<td>'+c+'</td><td>'+(list.length?list.join('、'):'无解')+'</td>';
     tr.onclick=()=>{contSel.value=c;selInterval=null;render();};
     tbody.appendChild(tr);
   }
-  const list=solveAll(start,final,cont);
-  const ilist=document.getElementById('ilist');
-  document.getElementById('listtitle').textContent='可用间隔（全部，共'+list.length+'个，点一个看序列）';
-  ilist.innerHTML='';
+  const list=solveAll(starts,final,cont);
+  document.getElementById('listtitle').textContent='可用间隔（全部，共'+list.length+'个，点一个看详细编号）';
   if(!list.length){
-    res.innerHTML='<div class="err">连续'+cont+'在间隔50～300里没有能让'+final+'排在组第一个的设置，换个连续数看对照表</div>';
+    res.innerHTML='<div class="err">连续'+cont+'时，间隔50～300里没有一个能让三个工位的'+final+'都排在组第一个。<br>换个连续数看下面对照表；都没有就是三个起始次数对不齐，需要调整起始次数。</div>';
     return;
   }
-  if(!list.some(x=>x.interval===selInterval))selInterval=list[list.length-1].interval;
-  for(const x of list){
+  if(!list.includes(selInterval))selInterval=list[list.length-1];
+  for(const interval of list){
     const b=document.createElement('button');
-    b.className='chip'+(x.interval===selInterval?' sel':'');
-    b.innerHTML=x.interval+(x.interval===list[list.length-1].interval?'<small>最大</small>':'<small>存'+x.saved+'个</small>');
-    b.onclick=()=>{selInterval=x.interval;render();};
+    b.className='chip'+(interval===selInterval?' sel':'');
+    b.textContent=interval+(interval===list[list.length-1]?'（最大）':'');
+    b.onclick=()=>{selInterval=interval;render();};
     ilist.appendChild(b);
   }
-  const s=list.find(x=>x.interval===selInterval);
-  res.innerHTML='<div class="big">间隔设 <b>'+s.interval+'</b>，连续设 <b>'+cont+'</b><br>'+
-    '第一个保存 '+start+'，'+final+' 是 '+s.group[0]+'～'+s.group[1]+' 这一组的第一个<br>'+
-    '到 '+final+' 为止共保存 '+s.saved+' 个</div>';
-  const parts=['<span class="hl">'+start+'</span>'];
-  for(const [a,b] of s.groups){
-    if(a===b)parts.push(a===final?'<span class="hl">'+a+'</span>':String(a));
-    else if(final>=a&&final<=b)parts.push(a+'～<span class="hl">'+final+'</span>'+(b>final?'～'+b:''));
-    else parts.push(a+'～'+b);
-  }
-  seq.innerHTML=parts.join('，');
-  lastText='起始'+start+'，最终'+final+'：间隔'+s.interval+'，连续'+cont+'，'+final+'是'+s.group[0]+'～'+s.group[1]+'组第一个，共保存'+s.saved+'个';
+  res.innerHTML='<div class="big">三个工位共用：间隔设 <b>'+selInterval+'</b>，连续设 <b>'+cont+'</b><br>目标数 '+final+' 在三个工位都排在连续组第一个</div>';
+  const lines=[];
+  starts.forEach((s,idx)=>{
+    const nums=savedNumbers(s,selInterval,cont,final);
+    const html=nums.map(n=>n===final?'<span class="hl">'+n+'</span>':n).join('、');
+    detail.innerHTML+='<div class="station">工位'+(idx+1)+'（起始'+s+'，共保存'+nums.length+'个）</div><div class="seq">'+html+'</div>';
+    lines.push('工位'+(idx+1)+'起始'+s+'：'+nums.join('、'));
+  });
+  lastText='目标'+final+'，共用间隔'+selInterval+'，连续'+cont+'\n'+lines.join('\n');
 }
 document.getElementById('calc').onclick=()=>{selInterval=null;render();};
 document.getElementById('copy').onclick=async()=>{
