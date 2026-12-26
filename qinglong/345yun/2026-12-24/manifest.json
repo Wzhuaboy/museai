@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-24",
+  "count": 1,
+  "scripts": [
+    {
+      "id": 2960,
+      "filename": "fxs_renwu.py",
+      "upload_time": "2026-12-24 11:46:09",
+      "api_hash": "315e45ff5c6c0e8bcfb0d642e3c4aa1b21d4e850ff72d13fb9a31e203b02115f",
+      "download_sha256": "3abc3b74c3ed1c5345cc5f3819d5b43c039612430878be2d332d83bbc32057d4",
+      "verify": "strip_match_head11_tail12",
+      "bytes": 77527
+    }
+  ]
+}
