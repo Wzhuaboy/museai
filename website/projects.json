@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-20",
+  "updated": "2026-12-26",
   "sections": [
     {
       "id": "scripts",
@@ -50,7 +50,7 @@
       "id": "trending",
       "section": "scripts",
       "name": "GitHub 热门中文翻译",
-      "desc": "每天翻译 3 个 GitHub 热门项目，含中文部署指南，给英文不好的人用。",
+      "desc": "每天挑当天、本周、当月各1个热门项目，翻译README并写中文部署指南，未实测的会注明，给英文不好的人用。",
       "url": "https://github.com/Wzhuaboy/museai/tree/main/github-trending-cn",
       "visible": true,
       "action": "访问"
@@ -79,6 +79,33 @@
       "name": "断路器标准精读",
       "desc": "GB/T 10963.1、16916.1、16917.1 三本标准全本精读笔记和试验方法。",
       "url": "https://github.com/Wzhuaboy/museai/tree/main/standards/%E6%96%AD%E8%B7%AF%E5%99%A8",
+      "visible": true,
+      "action": "访问"
+    },
+    {
+      "id": "rl-zukang",
+      "section": "breaker",
+      "name": "阻抗计算工具",
+      "desc": "三台阻抗设备档位求解，电阻电感组合计算，带实测数据校准。",
+      "url": "https://wzhuaboy.github.io/RL-zukangjisuan/",
+      "visible": true,
+      "action": "访问"
+    },
+    {
+      "id": "rcbo-resistance",
+      "section": "breaker",
+      "name": "剩余电流阻值计算",
+      "desc": "按标准表算RCCB/RCBO剩余电流试验电阻，含A型脉动直流。",
+      "url": "https://wzhuaboy.github.io/museai/rcbo-resistance/",
+      "visible": true,
+      "action": "访问"
+    },
+    {
+      "id": "interval-calculator",
+      "section": "breaker",
+      "name": "间隔连续计算器",
+      "desc": "三工位保存编号反推可用间隔，目标数包含在连续组里即可。",
+      "url": "https://wzhuaboy.github.io/museai/interval-calculator/",
       "visible": true,
       "action": "访问"
     },
@@ -179,6 +206,15 @@
       "name": "立冬贺卡",
       "desc": "立冬快乐电子贺卡。",
       "url": "https://wzhuaboy.github.io/museai/%E7%AB%8B%E5%86%AC%E8%B4%BA%E5%8D%A1/",
+      "visible": true,
+      "action": "访问"
+    },
+    {
+      "id": "xinmai",
+      "section": "shop",
+      "name": "心脉受损程度测试",
+      "desc": "趣味自测：你的心脉受损到几级了，测完有分析。",
+      "url": "https://wzhuaboy.github.io/museai/xinmai/",
       "visible": true,
       "action": "访问"
     }
